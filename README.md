@@ -4,6 +4,24 @@
 >
 > 本项目研究昇腾 CCEC 底层接口、编译器行为和算子性能优化。资料来自公开文档、公开源码和通过官方渠道可获取的工具。真机测试使用独立构造的合成输入。下文全部内容适用本声明。
 
+## CCEC Atlas 交互式实测看板（Ascend 910B2 · CANN 9.2.5）
+
+**在线页面**：[https://ai-v5.github.io/LLMAscendCCEC/](https://ai-v5.github.io/LLMAscendCCEC/) · [静态站点目录 `docs/`](docs/) · [方法说明](METHODOLOGY.md) · [本地查看与复算](REPRODUCE.md) · [Apache-2.0 许可](LICENSE)
+
+CCEC Atlas 对比同一核函数在昇腾硬件上的两种实现：A 分支使用 Ascend C API（两项 `insert` 项使用标量参考），C 分支直接调用 CCEC 内建指令。页面支持中英文切换，点击任一接口即可查看形状、采样耗时、校验结果与成对 A/C 代码节选。
+
+### 快照统计（2026-12-27）
+
+- **硬件与工具链**：**Ascend 910B2**（页面标为 `910B`）· **CANN 9.2.5** · `dav-2201`（`950DT` / `950PR` 为预告）。
+- **目录与结果**：`1,141` 个目录条目（公开 `549`、内部 `592`）；`229` 个实测接口（`228` 通过、**`1` 异常** `mad_tf322f32`）；另有 `8` 个仅通过编译、`311` 个不支持、`1` 个已移除。
+- **去重组合与代码节选**：`1,703` 个唯一 `(API, shape)` 组合（`1,693` 个有效配对计时、`10` 个失败），`1,703 / 1,703`（`100%`）含非空成对 A/C 片段。
+- **数据文件**：`docs/data.json` 共 **2,262,478 字节**，SHA-256 `ca8a258d60c09a640710bac0d9ef4109d60eca1ff08f0df0bc09c90d4b7acaf1`。
+- **口径与限制**：
+  - 本快照合并了不同驱动环境的批次：`38` 行有经核实的 `26.1.0` 驱动回执，另有 `1,665` 行历史记录缺少逐行驱动字段（`25.5.1` 仅为项目历史背景，未经逐行核实且未用于回填）；跨批次比较受此限制。
+  - `228` 个有效接口中有 `213` 个中位比值落在 `0.95×–1.05×` 区间；接近 `1.0×` 的小差异不足以证明加速。
+  - `256 MiB` 缓存扫描 `l2_effect = unverified`，硬件峰值 `peaks = unverified`（无 MFU/MBU）；`mad_sp` 仅测固定 `2:4` 模式；部分条目属于组合或替代实现，归因前请参阅[代码节选说明](METHODOLOGY.md#reading-code-excerpts)。
+  - 仅本项目原创代码与文档适用 [Apache-2.0](LICENSE)。
+
 ## 官方 API 参考未收录的 CCEC 接口解析
 
 我们分析了 CANN 头文件和编译器行为，在 CANN 9.1.0 和 9.2.1 中分别解析出 **1,679 个在对应版本官方 API 参考中未找到同名条目的 CCEC 接口**，覆盖 14 个函数分类。
@@ -62,5 +80,5 @@
 - [CANN 9.1.0 API 参考](https://gitcode.com/cann/asc-devkit/tree/e5451c7feba11f9e259f4fbc19c4bf82f8c0496c/docs/api)和 [CANN 9.2.1 API 参考](https://gitcode.com/cann/asc-devkit/tree/89708cdf4b654d2ff5c2b381deee226c44fd0d48/docs/zh/api)用于核对同名条目。普通 Ascend C 归约路径可参考 [ReduceSum 实现](https://gitcode.com/cann/asc-devkit/blob/e5451c7feba11f9e259f4fbc19c4bf82f8c0496c/impl/basic_api/dav_c220/kernel_operator_vec_reduce_impl.h#L153)。
 - 编译器可识别的接口可能随版本或架构改变，不能据此推断官方支持或兼容承诺。
 - 软件可从[昇腾资源下载中心](https://www.hiascend.com/developer/download/cann)按适用条件获取。公开可获取的资料和工具仍受各自许可约束，包括 [asc-devkit 许可证](https://gitcode.com/cann/asc-devkit/blob/master/LICENSE)。本仓库只发布非私密结论，不分发第三方 SDK、编译器、头文件或设备原始记录。
-- 本公开仓仅展示汇总数据和代表性案例。基于公开可获得的资料和工具整理的 API 详细清单、完整测试结果及优化 Skill 均不在本仓发布。
+- 本公开仓展示汇总数据、代表性案例及经脱敏审计的 `docs/` 静态实测看板；原始设备轨迹、未公开工具链产物、内部调度信息及优化 Skill 不在本仓发布。
 - 本项目独立维护，与华为及其关联公司无隶属或背书关系。相关商标和权利归各自权利人所有。AI Agent 生成的内容可能有误，按现状提供。精度比较以所测输入和对照实现为准，微基准结果不能直接换算为完整算子或模型的加速比例。

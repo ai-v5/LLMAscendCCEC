@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="比较 Ascend C 与 CCEC 的算子性能，查看各形状的计时样本、校验结果和代码片段。">
+  <meta property="og:title" content="CCEC Atlas — Ascend C vs CCEC">
+  <meta property="og:description" content="查看 Ascend 910B2 上的算子计时、校验结果与 A/C 实现对比。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23123046%22%2F%3E%3Cpath%20d%3D%22M14%209H9Q5%209%205%2016T9%2023H14M17%2023L22%209L27%2023M19%2019H25%22%20fill%3D%22none%22%20stroke%3D%22%2369f1cc%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E">
+  <title>CCEC Atlas — Ascend C vs CCEC</title>
+  <link rel="stylesheet" href="style.css?v=20261227d">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CA</div>
+        <div>
+          <h1>CCEC Atlas</h1>
+          <p id="brand-subtitle" class="subtitle"></p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="mode-badge" role="status" aria-live="polite" class="badge badge-neutral"></span>
+        <button hidden id="refresh-btn" class="btn" type="button"></button>
+        <label hidden class="auto-toggle">
+          <input id="auto-refresh" type="checkbox">
+          <span id="auto-refresh-label"></span>
+        </label>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button class="lang-btn lang-btn-active" data-lang="zh" type="button">中文</button>
+          <button class="lang-btn" data-lang="en" type="button">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="disclaimer" class="disclaimer"></section>
+
+    <section id="error-banner" role="status" aria-live="polite" class="error-banner" hidden></section>
+
+    <nav id="soc-tabs" class="soc-tabs" role="tablist" aria-label="Hardware"></nav>
+
+    <div id="coming-soon" hidden>
+      <section id="panel-950DT" class="coming-soon" role="tabpanel" aria-labelledby="tab-950DT" tabindex="0" hidden></section>
+      <section id="panel-950PR" class="coming-soon" role="tabpanel" aria-labelledby="tab-950PR" tabindex="0" hidden></section>
+    </div>
+
+    <div id="soc-content" role="tabpanel" aria-labelledby="tab-910B">
+      <section class="summary-grid">
+        <article class="stat-card">
+          <span id="label-env" class="stat-label"></span>
+          <strong id="stat-env" class="stat-value">—</strong>
+          <span id="stat-build" class="stat-meta">—</span>
+        </article>
+        <article class="stat-card">
+          <span id="label-progress" class="stat-label"></span>
+          <strong id="stat-progress" class="stat-value">—</strong>
+          <div id="cov-bar" class="h2h-bar" aria-hidden="true"></div>
+          <span id="stat-samples" class="stat-meta">—</span>
+        </article>
+        <article class="stat-card">
+          <span id="label-h2h" class="stat-label"></span>
+          <strong id="stat-h2h" class="stat-value">—</strong>
+          <div id="h2h-bar" class="h2h-bar" aria-hidden="true"></div>
+          <span id="stat-h2h-meta" class="stat-meta">—</span>
+        </article>
+        <article class="stat-card">
+          <span id="label-protocol" class="stat-label"></span>
+          <strong id="stat-protocol" class="stat-value stat-mono">—</strong>
+          <span id="stat-l2" class="stat-meta">—</span>
+        </article>
+      </section>
+
+      <section class="controls">
+        <div class="controls-top">
+          <input id="search-input" class="search-input" type="search">
+          <div id="scope-switch" class="scope-switch" role="group"></div>
+          <select id="sort-select" class="sort-select" aria-label="Sort"></select>
+        </div>
+        <div class="controls-mid">
+          <div id="status-bar" class="filter-chips" role="group"></div>
+          <span id="result-count" role="status" aria-live="polite" class="result-count">—</span>
+        </div>
+        <div class="controls-cat">
+          <div id="domain-bar" class="domain-bar" role="group"></div>
+          <div id="category-bar" class="category-bar" role="group"></div>
+        </div>
+      </section>
+
+      <div id="pager-top" class="pager"></div>
+
+      <section class="table-wrap">
+        <table class="data-table">
+          <thead id="results-thead"></thead>
+          <tbody id="results-tbody">
+            <tr><td colspan="7" class="empty-cell">…</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div id="pager-bottom" class="pager"></div>
+
+      <section id="run-notes" class="notes-panel" hidden>
+        <h2 id="notes-title"></h2>
+        <ul id="notes-list"></ul>
+      </section>
+
+      <section id="empty-state" class="empty-state" hidden>
+        <p id="empty-state-text"></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><span id="footer-left"></span> · <a href="./LICENSE">Apache-2.0</a></span>
+      <span id="footer-meta"></span>
+    </div>
+  </footer>
+
+  <script src="app.js?v=20261227d" defer></script>
+</body>
+</html>
